@@ -1,0 +1,31 @@
+services:
+  hk3-live:
+    build: .
+    container_name: hk-live
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      # 统一加引号：避免 YAML 把 0 解析成数字、yes/on 解析成布尔
+      TZ: "Asia/Shanghai"
+      PORT: "8767"
+      # ---- 播放方式 FS_RELAY ----
+      # "0" = 302 直连（默认，推荐）：播放器直接连凤凰 CDN，服务器几乎不耗流量
+      # "1" = 本地中转：流量经本服务器转发，每路约 0.5~1.5 MB/s；
+      #      仅在播放器不跟随 302（黑屏）或 CDN 被网络拦截时才开
+      FS_RELAY: "0"
+      # 单频道临时覆盖： /feng-news.flv?relay=1
+      # ---- 画质（可选，不填则游客 480p）----
+      # 账号密码建议写进同目录 .env，别硬写在这里提交到仓库
+      FS_PHONE: "15659285598"
+      FS_PASSWORD: "cj141421"
+      # 也可以直接给 Token（优先级高于账号密码）
+      # FS_TOKEN: "${FS_TOKEN}"
+      # ---- 节目单 ----
+      FS_EPG_HOURS: "24"
+    volumes:
+      - ./data:/app/data
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.hk3.rule=Host(`hk.qwrt.910168.xyz`)
+      - traefik.http.routers.hk3.entrypoints=web
+      - traefik.http.services.hk3.loadbalancer.server.port=8767
